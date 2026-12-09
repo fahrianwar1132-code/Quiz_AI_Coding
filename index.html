@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koding & AI Quiz Lab</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-grad: radial-gradient(circle at top left, #172554 0%, #0b1020 52%);
+      --surface: rgba(18, 26, 48, 0.88);
+      --surface-2: #192442;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-ink: #061024;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-text: #fca5a5;
+      --warning: #f59e0b;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      --captcha-bg: linear-gradient(135deg, #1e293b, #0f172a);
+      --captcha-color: #38bdf8;
+    }
+
+    body.light-mode {
+      --bg: #f1f5f9;
+      --bg-grad: radial-gradient(circle at top left, #dbeafe 0%, #f1f5f9 58%);
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-2: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-ink: #ffffff;
+      --success: #16a34a;
+      --success-bg: rgba(22, 163, 74, 0.12);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.12);
+      --danger-text: #b91c1c;
+      --warning: #d97706;
+      --shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+      --captcha-bg: linear-gradient(135deg, #e0f2fe, #e0e7ff);
+      --captcha-color: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      transition: background 0.25s ease, color 0.2s ease;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-img {
+      width: auto;
+      max-width: 84px;
+      height: 64px;
+      max-height: 64px;
+      object-fit: contain;
+      border-radius: 12px;
+      background-color: #ffffff;
+      padding: 6px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Card & Panel */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    /* Captcha Box */
+    .captcha-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .captcha-code {
+      flex: 1;
+      user-select: none;
+      letter-spacing: 0.35em;
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-family: "Courier New", Courier, monospace;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--captcha-bg);
+      color: var(--captcha-color);
+      border: 1px dashed var(--accent);
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-ink);
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-box .label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box .val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Quiz HUD */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .timer.low {
+      color: var(--danger-text);
+      border-color: rgba(239, 68, 68, 0.45);
+      background: var(--danger-bg);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    /* Question Navigator */
+    .q-nav-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .q-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .q-dot.answered {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .q-dot.active {
+      outline: 2px solid var(--accent);
+      color: var(--text);
+    }
+
+    /* Question & Options */
+    .q-title {
+      font-size: 1.12rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .opt:hover {
+      border-color: var(--accent);
+    }
+
+    .opt.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .opt-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.84rem;
+      background: rgba(128, 128, 128, 0.14);
+      flex-shrink: 0;
+    }
+
+    .opt.selected .opt-key {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    /* Alert */
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      display: none;
+    }
+
+    /* Result & History Table */
+    .score-hero {
+      text-align: center;
+      padding: 12px 0 20px;
+    }
+
+    .score-num {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .review-card {
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+    }
+
+    .review-card.ok {
+      background: var(--success-bg);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .review-card.bad {
+      background: var(--danger-bg);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img
+          class="logo-img"
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQe58Ydmkt2CLt7mPmK5ge9hNgw6Z8UrcCMsg9h_VxJug&s=10"
+          alt="Logo Sekolah"
+        />
+        <div>
+          <h1>Code &amp; AI Interactive Quiz</h1>
+          <p>Soal &amp; pilihan diacak tiap sesi • Tersimpan di Database Browser (IndexedDB + LocalStorage)</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-theme" class="btn btn-ghost" type="button">Mode Terang</button>
+        <button id="btn-export-excel" class="btn btn-ghost" type="button">Export Excel</button>
+        <button id="btn-export-csv" class="btn btn-ghost" type="button">Export CSV</button>
+        <button id="btn-clear-db" class="btn btn-danger-soft" type="button">Hapus Database</button>
+      </div>
+    </header>
+
+    <!-- LOBBY -->
+    <section id="lobby-view" class="grid-2">
+      <div class="card">
+        <h2 style="margin-bottom: 6px;">Mulai Sesi Baru</h2>
+        <p style="color: var(--muted); font-size: 0.88rem; margin-bottom: 16px;">
+          Urutan soal dan opsi akan diacak otomatis setiap kali kamu masuk/mulai lagi.
+        </p>
+
+        <div id="lobby-alert" class="alert"></div>
+
+        <div class="field">
+          <label for="nama">Nama Peserta</label>
+          <input id="nama" type="text" placeholder="Contoh: Raka Pratama" />
+        </div>
+
+        <div class="field">
+          <label for="kelas">Kelas / Kelompok (Opsional)</label>
+          <input id="kelas" type="text" placeholder="Contoh: X PPLG" />
+        </div>
+
+        <div class="field">
+          <label for="durasi">Waktu Pengerjaan (Menit)</label>
+          <input id="durasi" type="number" min="1" max="60" value="5" />
+        </div>
+
+        <div class="field">
+          <label for="captcha-input">Verifikasi Nomor Captcha</label>
+          <div class="captcha-row">
+            <div id="captcha-display" class="captcha-code" aria-label="Kode Captcha">00000</div>
+            <button id="btn-refresh-captcha" class="btn btn-ghost" type="button" title="Ganti nomor captcha">
+              ↻ Ganti
+            </button>
+          </div>
+          <input
+            id="captcha-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="Ketik ulang nomor captcha di atas"
+          />
+        </div>
+
+        <button id="btn-start" class="btn btn-primary" type="button" style="width: 100%;">
+          Mulai Kuis (Acak Soal)
+        </button>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom: 12px;">Ringkasan Database</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="label">Total Percobaan</div>
+            <div id="stat-total" class="val">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Rata-rata Skor</div>
+            <div id="stat-avg" class="val">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Skor Tertinggi</div>
+            <div id="stat-best" class="val">0</div>
+          </div>
+        </div>
+        <p style="color: var(--muted); font-size: 0.84rem; line-height: 1.5;">
+          Data hasil ujian disimpan otomatis ke <strong>IndexedDB</strong> (dengan cadangan <strong>localStorage</strong>) sehingga tidak hilang saat halaman di-refresh atau ditutup.
+        </p>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz-view" class="card hidden">
+      <div class="hud">
+        <div>
+          <span class="pill" id="hud-peserta">Peserta: -</span>
+          <span class="pill" id="hud-progress">Soal 1 / 10</span>
+        </div>
+        <div class="pill timer" id="hud-timer">05:00</div>
+      </div>
+
+      <div class="progress-wrap">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <div id="q-dots" class="q-nav-dots"></div>
+
+      <div id="quiz-alert" class="alert">Masih ada soal yang belum dijawab. Cek nomor yang belum berwarna biru!</div>
+
+      <div id="q-title" class="q-title"></div>
+      <div id="options-box" class="options"></div>
+
+      <div class="footer-nav">
+        <button id="btn-prev" class="btn btn-ghost" type="button">← Sebelumnya</button>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-next" class="btn btn-ghost" type="button">Berikutnya →</button>
+          <button id="btn-finish" class="btn btn-primary" type="button">Selesai &amp; Simpan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="result-view" class="card hidden">
+      <div class="score-hero">
+        <p style="color: var(--muted); font-size: 0.9rem;">Hasil Selesai</p>
+        <h2 id="res-peserta" style="margin-top: 4px;">-</h2>
+        <div id="res-score" class="score-num">0 / 100</div>
+        <p id="res-detail" style="color: var(--muted); font-size: 0.9rem; margin-bottom: 16px;">0 benar dari 10 soal</p>
+        <button id="btn-play-again" class="btn btn-primary" type="button">Main Lagi (Soal Acak Baru)</button>
+        <button id="btn-back-lobby" class="btn btn-ghost" type="button">Kembali ke Lobby</button>
+      </div>
+
+      <h3 style="margin: 14px 0 10px; font-size: 1rem;">Pembahasan Sesi Ini</h3>
+      <div id="review-box"></div>
+    </section>
+
+    <!-- DATABASE HISTORY -->
+    <section class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <div>
+          <h2>Riwayat Nilai Tersimpan</h2>
+          <p style="color: var(--muted); font-size: 0.82rem;">Database lokal: <code>QuizDB</code> (store: <code>attempts</code>)</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama</th>
+              <th>Kelas</th>
+              <th>Benar</th>
+              <th>Skor</th>
+              <th>Waktu</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+            <tr><td colspan="6" style="color: var(--muted); text-align: center;">Belum ada data tersimpan.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BANK_SOAL = [
+      {
+        question: "Apa fungsi utama dari perintah 'print()' pada Python?",
+        options: [
+          "Menyimpan data ke file",
+          "Menampilkan teks atau nilai ke layar",
+          "Menghapus variabel",
+          "Mengulang perintah",
+          "Membaca input dari keyboard"
+        ],
+        correctText: "Menampilkan teks atau nilai ke layar"
+      },
+      {
+        question: "Tipe data manakah yang digunakan untuk menyimpan teks dalam pemrograman?",
+        options: ["Integer", "Boolean", "String", "Float", "List"],
+        correctText: "String"
+      },
+      {
+        question: "Apa kepanjangan dari CPU?",
+        options: [
+          "Central Processing Unit",
+          "Computer Personal Utility",
+          "Central Program Uploader",
+          "Control Power Unit",
+          "Core Processor Unit"
+        ],
+        correctText: "Central Processing Unit"
+      },
+      {
+        question: "Struktur kondisi manakah yang dipakai untuk menjalankan kode hanya jika syarat bernilai benar?",
+        options: ["For loop", "Dictionary", "If statement", "Tuple", "Function"],
+        correctText: "If statement"
+      },
+      {
+        question: "Apa yang dimaksud dengan 'dataset' dalam Machine Learning?",
+        options: [
+          "Kumpulan data yang digunakan untuk melatih dan menguji model",
+          "Kabel penghubung monitor ke komputer",
+          "Nama lain dari antivirus",
+          "Bahasa pemrograman khusus game",
+          "Perangkat lunak pengolah angka"
+        ],
+        correctText: "Kumpulan data yang digunakan untuk melatih dan menguji model"
+      },
+      {
+        question: "Ekstensi file manakah yang umumnya digunakan untuk skrip Python?",
+        options: [".html", ".py", ".css", ".exe", ".js"],
+        correctText: ".py"
+      },
+      {
+        question: "Dalam pengembangan web, bahasa apa yang digunakan untuk mengatur tata letak dan tampilan halaman?",
+        options: ["SQL", "CSS", "Bash", "JSON", "PHP"],
+        correctText: "CSS"
+      },
+      {
+        question: "Apa fungsi komentar ('#') dalam kode Python?",
+        options: [
+          "Mempercepat eksekusi program",
+          "Memberi catatan untuk pembaca kode dan diabaikan saat dijalankan",
+          "Mengubah tipe data angka menjadi teks",
+          "Mengakhiri program secara paksa",
+          "Menghapus baris kode di bawahnya"
+        ],
+        correctText: "Memberi catatan untuk pembaca kode dan diabaikan saat dijalankan"
+      },
+      {
+        question: "Manakah contoh perangkat keras (hardware) penyimpanan data?",
+        options: ["SSD", "Browser", "Compiler", "Operating System", "Text Editor"],
+        correctText: "SSD"
+      },
+      {
+        question: "Dalam AI, apa yang dimaksud dengan 'training' (pelatihan) model?",
+        options: [
+          "Membersihkan debu di dalam casing komputer",
+          "Proses model mengenali pola dari data contoh agar bisa membuat prediksi",
+          "Menginstal sistem operasi baru",
+          "Mencetak hasil program ke kertas",
+          "Menghubungkan komputer ke jaringan Wi-Fi"
+        ],
+        correctText: "Proses model mengenali pola dari data contoh agar bisa membuat prediksi"
+      }
+    ];
+
+    const LETTERS = ["a", "b", "c", "d", "e"];
+    const STORAGE_FALLBACK_KEY = "code_ai_quiz_attempts_v1";
+    const THEME_STORAGE_KEY = "code_ai_quiz_theme_v1";
+
+    // Theme Helper
+    const btnTheme = document.getElementById("btn-theme");
+
+    function applyTheme(theme) {
+      const isLight = theme === "light";
+      document.body.classList.toggle("light-mode", isLight);
+      btnTheme.textContent = isLight ? "Mode Gelap" : "Mode Terang";
+      localStorage.setItem(THEME_STORAGE_KEY, isLight ? "light" : "dark");
+    }
+
+    btnTheme.addEventListener("click", () => {
+      const nextTheme = document.body.classList.contains("light-mode") ? "dark" : "light";
+      applyTheme(nextTheme);
+    });
+
+    // Captcha Helper (5 digit nomor acak)
+    const captchaDisplay = document.getElementById("captcha-display");
+    const captchaInput = document.getElementById("captcha-input");
+    const btnRefreshCaptcha = document.getElementById("btn-refresh-captcha");
+    let currentCaptcha = "";
+
+    function generateCaptcha() {
+      const num = Math.floor(10000 + Math.random() * 90000);
+      currentCaptcha = String(num);
+      captchaDisplay.textContent = currentCaptcha;
+      captchaInput.value = "";
+    }
+
+    btnRefreshCaptcha.addEventListener("click", generateCaptcha);
+
+    // Fisher-Yates shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildShuffledSession() {
+      const shuffledQuestions = shuffleArray(BANK_SOAL);
+      return shuffledQuestions.map((item, idx) => {
+        const shuffledOptions = shuffleArray(item.options);
+        const correctIndex = shuffledOptions.indexOf(item.correctText);
+        return {
+          id: idx + 1,
+          question: item.question,
+          options: shuffledOptions,
+          correctLetter: LETTERS[correctIndex],
+          correctText: item.correctText
+        };
+      });
+    }
+
+    // IndexedDB Helper + LocalStorage fallback
+    function openQuizDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          reject(new Error("IndexedDB tidak tersedia"));
+          return;
+        }
+        const req = indexedDB.open("QuizDB", 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("attempts")) {
+            const store = db.createObjectStore("attempts", { keyPath: "id", autoIncrement: true });
+            store.createIndex("timestamp", "timestamp", { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveAttemptToDB(record) {
+      const localList = JSON.parse(localStorage.getItem(STORAGE_FALLBACK_KEY) || "[]");
+      localList.unshift(record);
+      localStorage.setItem(STORAGE_FALLBACK_KEY, JSON.stringify(localList));
+
+      try {
+        const db = await openQuizDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction("attempts", "readwrite");
+          tx.objectStore("attempts").add(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_) {
+        // Fallback localStorage sudah tersimpan
+      }
+    }
+
+    async function getAllAttemptsFromDB() {
+      try {
+        const db = await openQuizDB();
+        const rows = await new Promise((resolve, reject) => {
+          const tx = db.transaction("attempts", "readonly");
+          const req = tx.objectStore("attempts").getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+        if (rows.length > 0) {
+          return rows.sort((a, b) => b.timestamp - a.timestamp);
+        }
+      } catch (_) {}
+      return JSON.parse(localStorage.getItem(STORAGE_FALLBACK_KEY) || "[]");
+    }
+
+    async function clearAllAttemptsDB() {
+      localStorage.removeItem(STORAGE_FALLBACK_KEY);
+      try {
+        const db = await openQuizDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction("attempts", "readwrite");
+          tx.objectStore("attempts").clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_) {}
+    }
+
+    // State
+    let sessionQuestions = [];
+    let userAnswers = [];
+    let currentIdx = 0;
+    let studentInfo = { name: "", className: "" };
+    let remainingSeconds = 300;
+    let timerInterval = null;
+
+    // DOM Elements
+    const lobbyView = document.getElementById("lobby-view");
+    const quizView = document.getElementById("quiz-view");
+    const resultView = document.getElementById("result-view");
+
+    const namaInput = document.getElementById("nama");
+    const kelasInput = document.getElementById("kelas");
+    const durasiInput = document.getElementById("durasi");
+    const lobbyAlert = document.getElementById("lobby-alert");
+    const btnStart = document.getElementById("btn-start");
+
+    const hudPeserta = document.getElementById("hud-peserta");
+    const hudProgress = document.getElementById("hud-progress");
+    const hudTimer = document.getElementById("hud-timer");
+    const progressBar = document.getElementById("progress-bar");
+    const qDots = document.getElementById("q-dots");
+    const quizAlert = document.getElementById("quiz-alert");
+    const qTitle = document.getElementById("q-title");
+    const optionsBox = document.getElementById("options-box");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnNext = document.getElementById("btn-next");
+    const btnFinish = document.getElementById("btn-finish");
+
+    const resPeserta = document.getElementById("res-peserta");
+    const resScore = document.getElementById("res-score");
+    const resDetail = document.getElementById("res-detail");
+    const reviewBox = document.getElementById("review-box");
+    const btnPlayAgain = document.getElementById("btn-play-again");
+    const btnBackLobby = document.getElementById("btn-back-lobby");
+
+    const historyTbody = document.getElementById("history-tbody");
+    const statTotal = document.getElementById("stat-total");
+    const statAvg = document.getElementById("stat-avg");
+    const statBest = document.getElementById("stat-best");
+    const btnExportExcel = document.getElementById("btn-export-excel");
+    const btnExportCsv = document.getElementById("btn-export-csv");
+    const btnClearDb = document.getElementById("btn-clear-db");
+
+    function showLobby() {
+      generateCaptcha();
+      showView(lobbyView);
+    }
+
+    function showView(view) {
+      lobbyView.classList.add("hidden");
+      quizView.classList.add("hidden");
+      resultView.classList.add("hidden");
+      view.classList.remove("hidden");
+    }
+
+    function showLobbyError(msg) {
+      lobbyAlert.textContent = msg;
+      lobbyAlert.style.display = "block";
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      hudTimer.textContent = formatTime(remainingSeconds);
+      hudTimer.classList.remove("low");
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        hudTimer.textContent = formatTime(remainingSeconds);
+        if (remainingSeconds <= 30) {
+          hudTimer.classList.add("low");
+        }
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          finalizeQuiz(true);
+        }
+      }, 1000);
+    }
+
+    function renderDots() {
+      qDots.innerHTML = "";
+      sessionQuestions.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "q-dot";
+        if (userAnswers[idx]) dot.classList.add("answered");
+        if (idx === currentIdx) dot.classList.add("active");
+        dot.textContent = idx + 1;
+        dot.addEventListener("click", () => {
+          currentIdx = idx;
+          renderQuestionScreen();
+        });
+        qDots.appendChild(dot);
+      });
+    }
+
+    function renderQuestionScreen() {
+      const q = sessionQuestions[currentIdx];
+      const total = sessionQuestions.length;
+      const answeredCount = userAnswers.filter(Boolean).length;
+
+      hudPeserta.textContent = `${studentInfo.name}${studentInfo.className ? " • " + studentInfo.className : ""}`;
+      hudProgress.textContent = `Soal ${currentIdx + 1} / ${total} (${answeredCount} terjawab)`;
+      progressBar.style.width = `${(answeredCount / total) * 100}%`;
+
+      renderDots();
+
+      qTitle.textContent = `${currentIdx + 1}. ${q.question}`;
+      optionsBox.innerHTML = "";
+
+      q.options.forEach((optText, idx) => {
+        const letter = LETTERS[idx];
+        const isSelected = userAnswers[currentIdx] === letter;
+
+        const div = document.createElement("div");
+        div.className = `opt${isSelected ? " selected" : ""}`;
+        div.innerHTML = `
+          <span class="opt-key">${letter.toUpperCase()}</span>
+          <span>${optText}</span>
+        `;
+        div.addEventListener("click", () => {
+          userAnswers[currentIdx] = letter;
+          quizAlert.style.display = "none";
+          renderQuestionScreen();
+        });
+        optionsBox.appendChild(div);
+      });
+
+      btnPrev.disabled = currentIdx === 0;
+      btnNext.disabled = currentIdx === total - 1;
+    }
+
+    function startNewSession() {
+      const name = namaInput.value.trim();
+      const className = kelasInput.value.trim() || "-";
+      const minutes = Math.max(1, Math.min(60, Number(durasiInput.value) || 5));
+      const typedCaptcha = captchaInput.value.trim();
+
+      if (!name) {
+        showLobbyError("Isi nama peserta terlebih dahulu ya!");
+        namaInput.focus();
+        return;
+      }
+
+      if (!typedCaptcha || typedCaptcha !== currentCaptcha) {
+        showLobbyError("Nomor captcha salah atau belum diisi! Silakan ketik ulang sesuai nomor yang tampil.");
+        generateCaptcha();
+        captchaInput.focus();
+        return;
+      }
+
+      lobbyAlert.style.display = "none";
+      studentInfo = { name, className };
+      sessionQuestions = buildShuffledSession();
+      userAnswers = Array(sessionQuestions.length).fill(null);
+      currentIdx = 0;
+      remainingSeconds = minutes * 60;
+
+      showView(quizView);
+      renderQuestionScreen();
+      startTimer();
+    }
+
+    async function finalizeQuiz(forceSubmit = false) {
+      if (!forceSubmit) {
+        const missing = userAnswers.findIndex((a) => !a);
+        if (missing !== -1) {
+          quizAlert.style.display = "block";
+          currentIdx = missing;
+          renderQuestionScreen();
+          return;
+        }
+      }
+
+      clearInterval(timerInterval);
+      quizAlert.style.display = "none";
+
+      let correctCount = 0;
+      reviewBox.innerHTML = "";
+
+      sessionQuestions.forEach((q, idx) => {
+        const chosen = userAnswers[idx];
+        const chosenIdx = chosen ? LETTERS.indexOf(chosen) : -1;
+        const chosenText = chosenIdx >= 0 ? `${chosen.toUpperCase()}. ${q.options[chosenIdx]}` : "Tidak dijawab";
+        const keyText = `${q.correctLetter.toUpperCase()}. ${q.correctText}`;
+        const isOk = chosen === q.correctLetter;
+        if (isOk) correctCount++;
+
+        const card = document.createElement("div");
+        card.className = `review-card ${isOk ? "ok" : "bad"}`;
+        card.innerHTML = `
+          <div style="font-weight: 600; margin-bottom: 4px;">${idx + 1}. ${q.question}</div>
+          <div>Jawabanmu: <strong>${chosenText}</strong> • Kunci: <strong>${keyText}</strong></div>
+        `;
+        reviewBox.appendChild(card);
+      });
+
+      const score = Math.round((correctCount / sessionQuestions.length) * 100);
+      const now = new Date();
+
+      const record = {
+        name: studentInfo.name,
+        className: studentInfo.className,
+        correct: correctCount,
+        total: sessionQuestions.length,
+        score,
+        timestamp: now.getTime(),
+        timeLabel: now.toLocaleString("id-ID")
+      };
+
+      await saveAttemptToDB(record);
+      await refreshHistoryUI();
+
+      resPeserta.textContent = `${studentInfo.name} (${studentInfo.className})`;
+      resScore.textContent = `${score} / 100`;
+      resDetail.textContent = `${correctCount} benar dari ${sessionQuestions.length} soal`;
+
+      showView(resultView);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function refreshHistoryUI() {
+      const rows = await getAllAttemptsFromDB();
+
+      statTotal.textContent = rows.length;
+      if (rows.length === 0) {
+        statAvg.textContent = "0";
+        statBest.textContent = "0";
+        historyTbody.innerHTML = `<tr><td colspan="6" style="color: var(--muted); text-align: center;">Belum ada data tersimpan.</td></tr>`;
+        return;
+      }
+
+      const totalScore = rows.reduce((acc, r) => acc + r.score, 0);
+      const bestScore = Math.max(...rows.map((r) => r.score));
+      statAvg.textContent = (totalScore / rows.length).toFixed(1);
+      statBest.textContent = bestScore;
+
+      historyTbody.innerHTML = rows
+        .map(
+          (r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${escapeHtml(r.name)}</strong></td>
+            <td>${escapeHtml(r.className)}</td>
+            <td>${r.correct}/${r.total}</td>
+            <td><strong>${r.score}</strong></td>
+            <td style="color: var(--muted);">${escapeHtml(r.timeLabel)}</td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function exportExcel() {
+      const rows = await getAllAttemptsFromDB();
+      if (rows.length === 0) return;
+
+      const tableRows = rows
+        .map(
+          (r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtml(r.name)}</td>
+            <td>${escapeHtml(r.className)}</td>
+            <td>${r.correct}</td>
+            <td>${r.total}</td>
+            <td>${r.score}</td>
+            <td>${escapeHtml(r.timeLabel)}</td>
+          </tr>
+        `
+        )
+        .join("");
+
+      const htmlExcel = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <style>
+            th { background-color: #1e293b; color: #ffffff; font-weight: bold; }
+            td, th { border: 1px solid #cbd5e1; padding: 6px 10px; }
+          </style>
+        </head>
+        <body>
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>Benar</th>
+                <th>Total Soal</th>
+                <th>Skor</th>
+                <th>Waktu</th>
+              </tr>
+            </thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff" + htmlExcel], {
+        type: "application/vnd.ms-excel;charset=utf-8;"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "riwayat_nilai_kuis.xls";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function exportCsv() {
+      const rows = await getAllAttemptsFromDB();
+      if (rows.length === 0) return;
+
+      const header = ["Nama", "Kelas", "Benar", "Total Soal", "Skor", "Waktu"];
+      const lines = [
+        header.join(","),
+        ...rows.map((r) =>
+          [r.name, r.className, r.correct, r.total, r.score, r.timeLabel]
+            .map((val) => `"${String(val).replace(/"/g, '""')}"`)
+            .join(",")
+        )
+      ];
+
+      const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "riwayat_nilai_kuis.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Events
+    btnStart.addEventListener("click", startNewSession);
+    btnPlayAgain.addEventListener("click", startNewSession);
+
+    btnBackLobby.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      showLobby();
+    });
+
+    btnPrev.addEventListener("click", () => {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestionScreen();
+      }
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (currentIdx < sessionQuestions.length - 1) {
+        currentIdx++;
+        renderQuestionScreen();
+      }
+    });
+
+    btnFinish.addEventListener("click", () => finalizeQuiz(false));
+    btnExportExcel.addEventListener("click", exportExcel);
+    btnExportCsv.addEventListener("click", exportCsv);
+
+    btnClearDb.addEventListener("click", async () => {
+      await clearAllAttemptsDB();
+      await refreshHistoryUI();
+    });
+
+    // Init
+    applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || "dark");
+    generateCaptcha();
+    refreshHistoryUI();
+  </script>
+</body>
+</html>
